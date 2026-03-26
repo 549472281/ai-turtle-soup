@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Turtle Soup 项目架构图</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1 { color: #333; text-align: center; }
+        .mermaid { margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Turtle Soup 项目架构图</h1>
+        <div class="mermaid">
+flowchart TD
+    subgraph Frontend["前端应用 (React)"]
+        Home["Home 游戏大厅"]
+        Game["Game 游戏页面"]
+        Result["Result 结果页面"]
+        ChatBox["ChatBox 聊天组件"]
+        Message["Message 消息组件"]
+        Notification["Notification 通知组件"]
+        
+        Home --> Game
+        Game --> Result
+        Game --> ChatBox
+        ChatBox --> Message
+        ChatBox --> Notification
+    end
+
+    subgraph APILayer["API 集成层 (api.ts)"]
+        AskAI["askAI AI调用函数"]
+        ErrorHandling["错误处理"]
+        ResponseValidation["响应验证"]
+        Fallback["回退机制"]
+        
+        AskAI --> ErrorHandling
+        AskAI --> ResponseValidation
+        ErrorHandling --> Fallback
+    end
+
+    subgraph AIService["AI 服务层"]
+        KimiAPI["Kimi API (moonshot.cn)"]
+        Model["模型: moonshot-v1-8k"]
+        Prompt["提示模板"]
+        Response["响应生成"]
+        
+        KimiAPI --> Model
+        Model --> Prompt
+        Prompt --> Response
+    end
+
+    subgraph DataLayer["数据层"]
+        Stories["stories.ts 故事数据"]
+        EnvVars["环境变量 VITE_AI_API_KEY"]
+        LocalState["本地状态 useState"]
+        SessionData["会话数据 消息历史"]
+    end
+
+    Frontend --> APILayer
+    APILayer --> AIService
+    Frontend --> DataLayer
+    APILayer --> DataLayer
+        </div>
+    </div>
+    <script>
+        mermaid.initialize({ startOnLoad: true });
+    </script>
+</body>
+</html>
