@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { stories, Story } from '../data/stories';
 import ChatBox from '../components/ChatBox';
 import Notification from '../components/Notification';
-import { askAI } from '../utils/api';
+import { askAI, ProgressStatus } from '../utils/api';
 import { checkEnv } from '../utils/env-check';
 
 const Game: React.FC = () => {
@@ -11,7 +11,7 @@ const Game: React.FC = () => {
   const navigate = useNavigate();
   const [story, setStory] = useState<Story | null>(null);
   const [message, setMessage] = useState('');
-  const [messages, setMessages] = useState<{ sender: 'user' | 'ai'; text: string }[]>([]);
+  const [messages, setMessages] = useState<{ sender: 'user' | 'ai'; text: string; progress?: ProgressStatus }[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [gameStatus, setGameStatus] = useState<'playing' | 'ended'>('playing');
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +48,7 @@ const Game: React.FC = () => {
     try {
       // 调用AI API获取回复
       console.log('Calling askAI...');
-      const response = await askAI(userMessage, story);
+      const response = await askAI(userMessage, story, messages.filter(msg => msg.sender === 'user').map(msg => ({ sender: msg.sender, text: msg.text })));
       console.log('AI Response:', response);
       // 移除加载消息并添加AI回复
       setMessages(prev => {
@@ -56,7 +56,7 @@ const Game: React.FC = () => {
         // 移除最后一条消息（加载消息）
         newMessages.pop();
         // 添加AI回复
-        newMessages.push({ sender: 'ai', text: response });
+        newMessages.push({ sender: 'ai', text: response.answer, progress: response.progress });
         return newMessages;
       });
     } catch (error) {
@@ -134,12 +134,12 @@ const Game: React.FC = () => {
         {/* 聊天界面 */}
         <div className="mb-4 sm:mb-6">
           <ChatBox 
-            messages={messages}
-            message={message}
-            setMessage={setMessage}
-            onSend={handleSendMessage}
-            isLoading={isLoading}
-            isGameEnded={gameStatus === 'ended'}
+            messages={messages} 
+            message={message} 
+            setMessage={setMessage} 
+            onSend={handleSendMessage} 
+            isLoading={isLoading} 
+            isGameEnded={gameStatus === 'ended'} 
           />
         </div>
 

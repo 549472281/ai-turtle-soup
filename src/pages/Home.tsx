@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import GameCard from '../components/GameCard';
 import { stories } from '../data/stories';
 
